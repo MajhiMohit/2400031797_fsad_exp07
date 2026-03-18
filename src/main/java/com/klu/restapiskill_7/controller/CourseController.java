@@ -16,52 +16,82 @@ public class CourseController {
     @Autowired
     private CourseService service;
 
+    // GET ALL COURSES
     @GetMapping
-    public ResponseEntity<List<Course>> getAllCourses(){
-        return ResponseEntity.ok(service.getAllCourses());
+    public ResponseEntity<?> getAllCourses(){
+        List<Course> list = service.getAllCourses();
+        return ResponseEntity.ok(list);
     }
 
+    // GET COURSE BY ID
     @GetMapping("/{id}")
     public ResponseEntity<?> getCourse(@PathVariable Long id){
 
         Course course = service.getCourseById(id);
 
-        if(course == null)
-            return ResponseEntity.notFound().build();
+        if(course == null){
+            return ResponseEntity.status(404)
+                    .body("Course not found");
+        }
 
         return ResponseEntity.ok(course);
     }
 
+    // CREATE COURSE
     @PostMapping
-    public ResponseEntity<Course> addCourse(@RequestBody Course course){
-        return ResponseEntity.status(201).body(service.addCourse(course));
+    public ResponseEntity<?> addCourse(@RequestBody Course course){
+
+        if(course.getTitle() == null || course.getFee() <= 0){
+            return ResponseEntity.badRequest()
+                    .body("Invalid course data");
+        }
+
+        service.addCourse(course);
+
+        return ResponseEntity.status(201)
+                .body("Course created successfully");
     }
 
+    // UPDATE COURSE
     @PutMapping("/{id}")
     public ResponseEntity<?> updateCourse(@PathVariable Long id,
                                           @RequestBody Course course){
 
         Course updated = service.updateCourse(id, course);
 
-        if(updated == null)
-            return ResponseEntity.badRequest().body("Course not found");
+        if(updated == null){
+            return ResponseEntity.status(404)
+                    .body("Course not found");
+        }
 
-        return ResponseEntity.ok(updated);
+        return ResponseEntity.ok("Course updated successfully");
     }
 
+    // DELETE COURSE
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteCourse(@PathVariable Long id){
+    public ResponseEntity<?> deleteCourse(@PathVariable Long id){
 
         boolean deleted = service.deleteCourse(id);
 
-        if(!deleted)
-            return ResponseEntity.notFound().build();
+        if(!deleted){
+            return ResponseEntity.status(404)
+                    .body("Course not found");
+        }
 
         return ResponseEntity.ok("Course deleted successfully");
     }
 
+    // SEARCH COURSE
     @GetMapping("/search/{title}")
-    public ResponseEntity<List<Course>> searchCourse(@PathVariable String title){
-        return ResponseEntity.ok(service.searchCourse(title));
+    public ResponseEntity<?> searchCourse(@PathVariable String title){
+
+        List<Course> result = service.searchCourse(title);
+
+        if(result.isEmpty()){
+            return ResponseEntity.status(404)
+                    .body("No courses found");
+        }
+
+        return ResponseEntity.ok(result);
     }
 }
